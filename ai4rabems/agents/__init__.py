@@ -3,6 +3,9 @@ from ai4rabems.agents.personas import (
     StateOwnedBaseLoadAgent,
     RenewableGreenAgent,
     PeakingArbitrageAgent,
+    CCGTGasMerchantAgent,
+    WindGreenAgent,
+    StorageVPPAgent,
     FixedCostAgent
 )
 from ai4rabems.agents.llm_brain import LLMCognitiveBrain
@@ -13,6 +16,9 @@ __all__ = [
     "StateOwnedBaseLoadAgent",
     "RenewableGreenAgent",
     "PeakingArbitrageAgent",
+    "CCGTGasMerchantAgent",
+    "WindGreenAgent",
+    "StorageVPPAgent",
     "FixedCostAgent",
     "LLMCognitiveBrain",
 ]

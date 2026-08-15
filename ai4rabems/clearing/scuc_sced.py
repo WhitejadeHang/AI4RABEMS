@@ -1,4 +1,5 @@
 import time
+import math
 from typing import Dict, List, Tuple, Any, Optional
 from dataclasses import dataclass, field
 import highspy
@@ -56,16 +57,19 @@ class MarketClearingEngine:
         # Calculate hourly total load
         total_load_h = [sum(hourly_bus_load.get(b.uid, [0.0]*hours)[t] for b in bus_list) for t in range(hours)]
         
-        # Determine actual hourly Pmax for each generator (e.g. solar availability)
+        # Determine actual hourly Pmax for each generator (e.g. solar & wind availability)
         avail_pmax: Dict[str, List[float]] = {}
         for g in gen_list:
-            if g.is_renewable and solar_capacity_factor is not None:
+            if g.gen_type == "Solar" and solar_capacity_factor is not None:
                 avail_pmax[g.uid] = [round(g.p_max * max(0.0, min(1.0, solar_capacity_factor[t])), 2) for t in range(hours)]
+            elif g.gen_type == "Wind":
+                # Wind profile: steady output with higher evening/night wind
+                avail_pmax[g.uid] = [round(g.p_max * (0.50 + 0.20 * math.cos(t / 24 * 2 * math.pi)), 2) for t in range(hours)]
             else:
                 avail_pmax[g.uid] = [g.p_max] * hours
 
         # =========================================================================
-        # Stage 1: SCUC (MILP Unit Commitment)
+        # Stage 1: SCUC (MILP Network-Constrained Unit Commitment)
         # =========================================================================
         h_uc = highspy.Highs()
         h_uc.silent()
@@ -75,8 +79,15 @@ class MarketClearingEngine:
         u: Dict[Tuple[str, int], Any] = {}
         v: Dict[Tuple[str, int], Any] = {}
         p_uc: Dict[Tuple[str, int], Any] = {}
+        theta_uc: Dict[Tuple[str, int], Any] = {}
 
         for t in range(hours):
+            for b in bus_list:
+                if b.uid == bus_list[0].uid:
+                    theta_uc[(b.uid, t)] = h_uc.addVariable(lb=0.0, ub=0.0)
+                else:
+                    theta_uc[(b.uid, t)] = h_uc.addVariable(lb=-3.1415, ub=3.1415)
+
             for g in gen_list:
                 u[(g.uid, t)] = h_uc.addVariable(lb=0, ub=1, type=highspy.HighsVarType.kInteger)
                 v[(g.uid, t)] = h_uc.addVariable(lb=0, ub=1, type=highspy.HighsVarType.kInteger)
@@ -84,8 +95,28 @@ class MarketClearingEngine:
 
         # UC Constraints
         for t in range(hours):
-            # Power balance
-            h_uc.addConstr(sum(p_uc[(g.uid, t)] for g in gen_list) >= total_load_h[t])
+            # Nodal power balance with DC power flow
+            for b in bus_list:
+                gen_at_b = [p_uc[(g.uid, t)] for g in gen_list if g.bus_uid == b.uid]
+                gen_expr = sum(gen_at_b) if gen_at_b else 0.0
+                
+                flow_expr = 0.0
+                for l in line_list:
+                    susceptance = (self.grid.base_mva / l.x)
+                    if l.fr_bus == b.uid:
+                        flow_expr += susceptance * (theta_uc[(l.fr_bus, t)] - theta_uc[(l.to_bus, t)])
+                    elif l.to_bus == b.uid:
+                        flow_expr += susceptance * (theta_uc[(l.to_bus, t)] - theta_uc[(l.fr_bus, t)])
+                        
+                load_b = hourly_bus_load.get(b.uid, [0.0]*hours)[t]
+                h_uc.addConstr(gen_expr - flow_expr == load_b)
+
+            # Line thermal limits
+            for l in line_list:
+                susceptance = (self.grid.base_mva / l.x)
+                line_flow = susceptance * (theta_uc[(l.fr_bus, t)] - theta_uc[(l.to_bus, t)])
+                h_uc.addConstr(line_flow <= l.mva_limit)
+                h_uc.addConstr(line_flow >= -l.mva_limit)
             
             for g in gen_list:
                 # Capacity limits
@@ -94,7 +125,7 @@ class MarketClearingEngine:
                 
                 # Startup constraint
                 if t == 0:
-                    h_uc.addConstr(v[(g.uid, t)] >= u[(g.uid, t)] - 1)  # Assume initially on
+                    h_uc.addConstr(v[(g.uid, t)] >= u[(g.uid, t)] - 1)
                 else:
                     h_uc.addConstr(v[(g.uid, t)] >= u[(g.uid, t)] - u[(g.uid, t-1)])
                     # Ramping limits

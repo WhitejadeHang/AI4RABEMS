@@ -10,11 +10,25 @@ class MarketEnvironment:
     Encapsulates Level 0 (Physical Grid) and Level 1 (Market Rules & HiGHS Clearing Engine).
     Provides 5-Tier Feedback to participating Agents.
     """
-    def __init__(self, grid: Optional[Grid] = None, price_cap: float = 500.0):
+    def __init__(
+        self,
+        grid: Optional[Grid] = None,
+        price_cap: float = 500.0,
+        scenarios: Optional[List[DayScenario]] = None
+    ):
         self.grid = grid or Grid.create_3bus_c3s0()
         self.validator = ActionValidator(price_cap=price_cap)
         self.clearing_engine = MarketClearingEngine(self.grid)
-        self.scenarios: Dict[int, DayScenario] = {s.day: s for s in ThreeDayBenchmarkDataset.get_3day_benchmark()}
+        
+        if scenarios is not None:
+            sc_list = scenarios
+        elif len(self.grid.buses) > 5:
+            from ai4rabems.scenarios.fourteen_bus_cases import FourteenBusBenchmarkDataset
+            sc_list = FourteenBusBenchmarkDataset.get_14bus_benchmark()
+        else:
+            sc_list = ThreeDayBenchmarkDataset.get_3day_benchmark()
+            
+        self.scenarios: Dict[int, DayScenario] = {s.day: s for s in sc_list}
         self.current_day: int = 1
         self.current_scenario: Optional[DayScenario] = None
 
@@ -32,7 +46,8 @@ class MarketEnvironment:
 
     def _get_observation(self) -> Dict[str, Any]:
         sc = self.current_scenario
-        peak_load = max(sc.hourly_bus_load.get("bus_0", [0.0]*24))
+        tot_hourly = [sum(sc.hourly_bus_load.get(b, [0.0]*24)[t] for b in sc.hourly_bus_load) for t in range(24)]
+        peak_load = max(tot_hourly) if tot_hourly else 0.0
         avg_solar = sum(sc.solar_capacity_factor) / 24.0
         
         return {
@@ -75,6 +90,7 @@ class MarketEnvironment:
         profits: Dict[str, float] = {}
         five_tier_feedback: Dict[str, Dict[str, Any]] = {}
         
+        total_sys_load = sum(sum(sc.hourly_bus_load.get(b, [0.0]*24)) for b in sc.hourly_bus_load)
         for g_uid, gen in self.grid.generators.items():
             dispatched = clearing_res.hourly_dispatch[g_uid]
             lmps = clearing_res.hourly_lmps[gen.bus_uid]
@@ -88,7 +104,7 @@ class MarketEnvironment:
             five_tier_feedback[g_uid] = {
                 "tier1_immediate_validator": "All 24h bids 100% compliant and sanitized.",
                 "tier2_market_cleared_mwh": round(sum(dispatched), 2),
-                "tier2_market_share_pct": round((sum(dispatched) / max(1.0, sum(sc.hourly_bus_load['bus_0']))) * 100.0, 2),
+                "tier2_market_share_pct": round((sum(dispatched) / max(1.0, total_sys_load)) * 100.0, 2),
                 "tier3_nodal_avg_lmp": round(sum(lmps) / 24.0, 2),
                 "tier3_congestion_surplus": clearing_res.congestion_surplus,
                 "tier4_revenue": round(rev, 2),

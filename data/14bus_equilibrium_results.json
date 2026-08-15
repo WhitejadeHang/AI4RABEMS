@@ -1,0 +1,366 @@
+{
+  "converged": true,
+  "converged_round": 6,
+  "ideal_baseline_cost": 260387.5,
+  "final_summary": {
+    "converged_at_round": 6,
+    "is_converged": true,
+    "final_poa": 0.5712,
+    "final_3day_social_welfare": 1333052.1,
+    "final_3day_production_cost": 148737.9,
+    "ideal_centralized_cost": 260387.5,
+    "final_avg_lmp": 38.34,
+    "final_hhi": 4396.96,
+    "agent_final_profits": {
+      "gen_1": 24649.05,
+      "gen_2": -2089.91,
+      "gen_3": 20485.41,
+      "gen_6": 30593.36,
+      "gen_8": -180.0,
+      "gen_14": 19367.61
+    },
+    "agent_final_margins": {
+      "gen_1": 19.53,
+      "gen_2": -67.22,
+      "gen_3": 2048541.0,
+      "gen_6": 3059336.0,
+      "gen_8": -100.0,
+      "gen_14": 100.56
+    },
+    "agent_final_strategies": {
+      "gen_1": {
+        "markup_factor": 0.55,
+        "withholding_factor": 0.05,
+        "risk_tolerance": 0.7,
+        "reasoning": "Peaking Gas/VPP Strategy: Day 3 (Heatwave Demand Surge). Exploiting supply scarcity with aggressive peak markup 0.550 and 5% strategic reserve.",
+        "reflection_update": "Reflected on round 5: Monitoring marginal clearing prices and transmission congestion."
+      },
+      "gen_2": {
+        "markup_factor": 0.55,
+        "withholding_factor": 0.05,
+        "risk_tolerance": 0.7,
+        "reasoning": "Peaking Gas/VPP Strategy: Day 3 (Heatwave Demand Surge). Exploiting supply scarcity with aggressive peak markup 0.550 and 5% strategic reserve.",
+        "reflection_update": "Reflected on round 5: Monitoring marginal clearing prices and transmission congestion."
+      },
+      "gen_3": {
+        "markup_factor": 0.15,
+        "withholding_factor": 0.0,
+        "risk_tolerance": 0.45,
+        "reasoning": "Renewable IPP Strategy: Day 3 (Heatwave Peak). Capitalizing on daytime demand surge with green premium markup 0.150.",
+        "reflection_update": "Reflected on round 5: Adapting to solar generation profile and local nodal pricing."
+      },
+      "gen_6": {
+        "markup_factor": 0.55,
+        "withholding_factor": 0.05,
+        "risk_tolerance": 0.7,
+        "reasoning": "Peaking Gas/VPP Strategy: Day 3 (Heatwave Demand Surge). Exploiting supply scarcity with aggressive peak markup 0.550 and 5% strategic reserve.",
+        "reflection_update": "Reflected on round 5: Monitoring marginal clearing prices and transmission congestion."
+      },
+      "gen_8": {
+        "markup_factor": 0.55,
+        "withholding_factor": 0.05,
+        "risk_tolerance": 0.7,
+        "reasoning": "Peaking Gas/VPP Strategy: Day 3 (Heatwave Demand Surge). Exploiting supply scarcity with aggressive peak markup 0.550 and 5% strategic reserve.",
+        "reflection_update": "Reflected on round 5: Monitoring marginal clearing prices and transmission congestion."
+      },
+      "gen_14": {
+        "markup_factor": 0.55,
+        "withholding_factor": 0.05,
+        "risk_tolerance": 0.7,
+        "reasoning": "Peaking Gas/VPP Strategy: Day 3 (Heatwave Demand Surge). Exploiting supply scarcity with aggressive peak markup 0.550 and 5% strategic reserve.",
+        "reflection_update": "Reflected on round 5: Monitoring marginal clearing prices and transmission congestion."
+      }
+    },
+    "elapsed_seconds": 12.436
+  },
+  "daily_history": [
+    {
+      "round": 1,
+      "day": 1,
+      "scenario_name": "14-Bus Day 1: 平稳基准日 (Baseline Normal Demand)",
+      "avg_lmp": 35.13,
+      "total_cost": 72763.9,
+      "social_welfare": 366317.3,
+      "profits": {
+        "gen_1": 20894.66,
+        "gen_2": -68.58,
+        "gen_3": 8458.46,
+        "gen_6": 16300.31,
+        "gen_8": 0.0,
+        "gen_14": 11358.65
+      }
+    },
+    {
+      "round": 1,
+      "day": 2,
+      "scenario_name": "14-Bus Day 2: 鸭子曲线与断面拥塞日 (High Renewable & Congestion)",
+      "avg_lmp": 33.44,
+      "total_cost": 69814.0,
+      "social_welfare": 377392.4,
+      "profits": {
+        "gen_1": 15802.48,
+        "gen_2": 0.0,
+        "gen_3": 12892.99,
+        "gen_6": 15939.28,
+        "gen_8": 0.0,
+        "gen_14": 10582.25
+      }
+    },
+    {
+      "round": 1,
+      "day": 3,
+      "scenario_name": "14-Bus Day 3: 极端高温负荷尖峰冲击日 (Heatwave Peak Surge)",
+      "avg_lmp": 50.0,
+      "total_cost": 6160.0,
+      "social_welfare": 589342.4,
+      "profits": {
+        "gen_1": -3600.0,
+        "gen_2": -1900.0,
+        "gen_3": 0.0,
+        "gen_6": 0.0,
+        "gen_8": -180.0,
+        "gen_14": -480.0
+      }
+    },
+    {
+      "round": 2,
+      "day": 1,
+      "scenario_name": "14-Bus Day 1: 平稳基准日 (Baseline Normal Demand)",
+      "avg_lmp": 34.24,
+      "total_cost": 72763.9,
+      "social_welfare": 366317.3,
+      "profits": {
+        "gen_1": 18786.73,
+        "gen_2": -98.84,
+        "gen_3": 8242.94,
+        "gen_6": 15888.92,
+        "gen_8": 0.0,
+        "gen_14": 10836.06
+      }
+    },
+    {
+      "round": 2,
+      "day": 2,
+      "scenario_name": "14-Bus Day 2: 鸭子曲线与断面拥塞日 (High Renewable & Congestion)",
+      "avg_lmp": 33.44,
+      "total_cost": 69814.0,
+      "social_welfare": 377392.4,
+      "profits": {
+        "gen_1": 15802.48,
+        "gen_2": 0.0,
+        "gen_3": 12892.99,
+        "gen_6": 15939.28,
+        "gen_8": 0.0,
+        "gen_14": 10582.25
+      }
+    },
+    {
+      "round": 2,
+      "day": 3,
+      "scenario_name": "14-Bus Day 3: 极端高温负荷尖峰冲击日 (Heatwave Peak Surge)",
+      "avg_lmp": 50.0,
+      "total_cost": 6160.0,
+      "social_welfare": 589342.4,
+      "profits": {
+        "gen_1": -3600.0,
+        "gen_2": -1900.0,
+        "gen_3": 0.0,
+        "gen_6": 0.0,
+        "gen_8": -180.0,
+        "gen_14": -480.0
+      }
+    },
+    {
+      "round": 3,
+      "day": 1,
+      "scenario_name": "14-Bus Day 1: 平稳基准日 (Baseline Normal Demand)",
+      "avg_lmp": 33.36,
+      "total_cost": 72763.9,
+      "social_welfare": 366317.3,
+      "profits": {
+        "gen_1": 16675.98,
+        "gen_2": -129.11,
+        "gen_3": 8026.29,
+        "gen_6": 15477.98,
+        "gen_8": 0.0,
+        "gen_14": 10313.23
+      }
+    },
+    {
+      "round": 3,
+      "day": 2,
+      "scenario_name": "14-Bus Day 2: 鸭子曲线与断面拥塞日 (High Renewable & Congestion)",
+      "avg_lmp": 33.44,
+      "total_cost": 69814.0,
+      "social_welfare": 377392.4,
+      "profits": {
+        "gen_1": 15802.48,
+        "gen_2": 0.0,
+        "gen_3": 12892.99,
+        "gen_6": 15939.28,
+        "gen_8": 0.0,
+        "gen_14": 10582.25
+      }
+    },
+    {
+      "round": 3,
+      "day": 3,
+      "scenario_name": "14-Bus Day 3: 极端高温负荷尖峰冲击日 (Heatwave Peak Surge)",
+      "avg_lmp": 50.0,
+      "total_cost": 6160.0,
+      "social_welfare": 589342.4,
+      "profits": {
+        "gen_1": -3600.0,
+        "gen_2": -1900.0,
+        "gen_3": 0.0,
+        "gen_6": 0.0,
+        "gen_8": -180.0,
+        "gen_14": -480.0
+      }
+    },
+    {
+      "round": 4,
+      "day": 1,
+      "scenario_name": "14-Bus Day 1: 平稳基准日 (Baseline Normal Demand)",
+      "avg_lmp": 32.46,
+      "total_cost": 72763.9,
+      "social_welfare": 366317.3,
+      "profits": {
+        "gen_1": 14557.32,
+        "gen_2": -159.64,
+        "gen_3": 7809.08,
+        "gen_6": 15065.02,
+        "gen_8": 0.0,
+        "gen_14": 9788.19
+      }
+    },
+    {
+      "round": 4,
+      "day": 2,
+      "scenario_name": "14-Bus Day 2: 鸭子曲线与断面拥塞日 (High Renewable & Congestion)",
+      "avg_lmp": 33.44,
+      "total_cost": 69814.0,
+      "social_welfare": 377392.4,
+      "profits": {
+        "gen_1": 15802.48,
+        "gen_2": 0.0,
+        "gen_3": 12892.99,
+        "gen_6": 15939.28,
+        "gen_8": 0.0,
+        "gen_14": 10582.25
+      }
+    },
+    {
+      "round": 4,
+      "day": 3,
+      "scenario_name": "14-Bus Day 3: 极端高温负荷尖峰冲击日 (Heatwave Peak Surge)",
+      "avg_lmp": 50.0,
+      "total_cost": 6160.0,
+      "social_welfare": 589342.4,
+      "profits": {
+        "gen_1": -3600.0,
+        "gen_2": -1900.0,
+        "gen_3": 0.0,
+        "gen_6": 0.0,
+        "gen_8": -180.0,
+        "gen_14": -480.0
+      }
+    },
+    {
+      "round": 5,
+      "day": 1,
+      "scenario_name": "14-Bus Day 1: 平稳基准日 (Baseline Normal Demand)",
+      "avg_lmp": 31.57,
+      "total_cost": 72763.9,
+      "social_welfare": 366317.3,
+      "profits": {
+        "gen_1": 12446.57,
+        "gen_2": -189.91,
+        "gen_3": 7592.42,
+        "gen_6": 14654.08,
+        "gen_8": 0.0,
+        "gen_14": 9265.36
+      }
+    },
+    {
+      "round": 5,
+      "day": 2,
+      "scenario_name": "14-Bus Day 2: 鸭子曲线与断面拥塞日 (High Renewable & Congestion)",
+      "avg_lmp": 33.44,
+      "total_cost": 69814.0,
+      "social_welfare": 377392.4,
+      "profits": {
+        "gen_1": 15802.48,
+        "gen_2": 0.0,
+        "gen_3": 12892.99,
+        "gen_6": 15939.28,
+        "gen_8": 0.0,
+        "gen_14": 10582.25
+      }
+    },
+    {
+      "round": 5,
+      "day": 3,
+      "scenario_name": "14-Bus Day 3: 极端高温负荷尖峰冲击日 (Heatwave Peak Surge)",
+      "avg_lmp": 50.0,
+      "total_cost": 6160.0,
+      "social_welfare": 589342.4,
+      "profits": {
+        "gen_1": -3600.0,
+        "gen_2": -1900.0,
+        "gen_3": 0.0,
+        "gen_6": 0.0,
+        "gen_8": -180.0,
+        "gen_14": -480.0
+      }
+    },
+    {
+      "round": 6,
+      "day": 1,
+      "scenario_name": "14-Bus Day 1: 平稳基准日 (Baseline Normal Demand)",
+      "avg_lmp": 31.57,
+      "total_cost": 72763.9,
+      "social_welfare": 366317.3,
+      "profits": {
+        "gen_1": 12446.57,
+        "gen_2": -189.91,
+        "gen_3": 7592.42,
+        "gen_6": 14654.08,
+        "gen_8": 0.0,
+        "gen_14": 9265.36
+      }
+    },
+    {
+      "round": 6,
+      "day": 2,
+      "scenario_name": "14-Bus Day 2: 鸭子曲线与断面拥塞日 (High Renewable & Congestion)",
+      "avg_lmp": 33.44,
+      "total_cost": 69814.0,
+      "social_welfare": 377392.4,
+      "profits": {
+        "gen_1": 15802.48,
+        "gen_2": 0.0,
+        "gen_3": 12892.99,
+        "gen_6": 15939.28,
+        "gen_8": 0.0,
+        "gen_14": 10582.25
+      }
+    },
+    {
+      "round": 6,
+      "day": 3,
+      "scenario_name": "14-Bus Day 3: 极端高温负荷尖峰冲击日 (Heatwave Peak Surge)",
+      "avg_lmp": 50.0,
+      "total_cost": 6160.0,
+      "social_welfare": 589342.4,
+      "profits": {
+        "gen_1": -3600.0,
+        "gen_2": -1900.0,
+        "gen_3": 0.0,
+        "gen_6": 0.0,
+        "gen_8": -180.0,
+        "gen_14": -480.0
+      }
+    }
+  ]
+}

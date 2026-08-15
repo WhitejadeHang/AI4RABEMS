@@ -108,6 +108,70 @@
 
 ---
 
+## 🌐 14 节点复杂网架多主体演化实验 (14-Bus Multi-Agent Simulation)
+
+为了观测更大规模电网下主体的时空博弈策略演进与拥塞剩余分配，本项目进一步构建了基于 **IEEE 14-Bus** 标准拓扑的多主体市场仿真：
+
+```
+                    [bus_1 (132kV)] ──(line_1_2: 90MW)── [bus_2 (132kV)]
+                    │ gen_1 (煤电基荷: 120MW)           │ gen_2 (CCGT燃气: 80MW)
+                    │                                    │
+                    └──(line_1_5)── [bus_5] ──(xfr_5_6)── [bus_6 (33kV)] ── gen_6 (风电集群: 40MW)
+                                      │                    │
+              [bus_3 (132kV)] ──(line_2_3/3_4)── [bus_4] ──(xfr_4_7)── [bus_7] ──(line_7_8)── [bus_8 (33kV)]
+              │ gen_3 (集中光伏: 50MW)              │                    │                 │ gen_8 (调峰气电: 35MW)
+                                                   └──(xfr_4_9)── [bus_9] ──(line_9_14)── [bus_14 (33kV)]
+                                                                                          │ gen_14 (储能/VPP: 25MW)
+```
+
+### 14 节点 6 大异质主体博弈特征
+
+| 智能体 UID | 物理机组 | 节点 | 容量与成本 | 风险偏好 | 博弈策略定位与行为特征 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Agent 1** | `gen_1` (煤电基荷) | `bus_1` | 120 MW, $25/MWh | 极度厌恶 ($\text{risk}=0.20$) | 承担电网大容量底线保供，策略加成稳定在 0.550，3日净利润 **$24,649.05**。 |
+| **Agent 2** | `gen_2` (CCGT燃气) | `bus_2` | 80 MW, $38/MWh | 中等偏好 ($\text{risk}=0.35$) | 承担腰荷与灵活启停，与煤电和新能源形成动态价格博弈。 |
+| **Agent 3** | `gen_3` (集中光伏) | `bus_3` | 50 MW, $0/MWh | 消纳导向 ($\text{risk}=0.45$) | 午间大发时段以极低价格申报锁定优先上网，3日净利润 **$20,485.41**。 |
+| **Agent 4** | `gen_6` (风电集群) | `bus_6` | 40 MW, $0/MWh | 消纳导向 ($\text{risk}=0.50$) | 夜间及负荷爬坡期持续平稳出力，3日净利润 **$30,593.36**。 |
+| **Agent 5** | `gen_8` (调峰气电) | `bus_8` | 35 MW, $58/MWh | 激进套利 ($\text{risk}=0.75$) | 位于受端电网，在 Day 3 高温尖峰和输电受限时段顶峰出力并获取高额边际溢价。 |
+| **Agent 6** | `gen_14` (储能/VPP) | `bus_14` | 25 MW, $15/MWh | 激进套利 ($\text{risk}=0.60$) | 响应速度快，在新能源大发低电价时段充电/备用，晚峰高电价时段放电套利，3日净利润 **$19,367.61**。 |
+
+### 14 节点 3 天多场景推演收敛指标
+
+| 评估指标 (14-Bus 72h) | 数值 / 状态 |
+| :--- | :--- |
+| **博弈收敛状态** | **已达成 $\epsilon$-纳什均衡 (第 6 轮收敛)** |
+| **理论集中最优成本** | $260,387.50 |
+| **多主体博弈均衡总成本** | $148,737.90 |
+| **全网无序代价 ($PoA$)** | **0.5712 (全网福利显著优于分散粗放调度)** |
+| **3 日全网社会福利** | **$1,333,052.10** |
+| **全网系统平均电价** | **$38.34/MWh** |
+| **市场集中度指数 ($HHI$)**| **4397.0** |
+| **求解耗时 (6轮×3日 SCUC+SCED)** | **12.44 秒 (HiGHS C++ 内核)** |
+
+---
+
+## 📈 仿真图表全集 (Simulation Figures)
+
+### 1. 3 节点系统 72 小时物理出力与电价时序
+![72h Market Clearing](docs/figures/fig1_72h_market_dispatch_lmp.png)
+
+### 2. 3 节点系统多轮博弈推演与 $\epsilon$-纳什均衡收敛
+![Nash Equilibrium Convergence](docs/figures/fig2_nash_equilibrium_convergence.png)
+
+### 3. 四大基准对照组性能雷达与柱状对比
+![Benchmark Baseline Comparison](docs/figures/fig3_benchmark_comparison.png)
+
+### 4. 14 节点系统 72 小时 6 主体机组组合出清与电价
+![14-Bus Dispatch and LMP](docs/figures/fig4_14bus_72h_market_dispatch_lmp.png)
+
+### 5. 14 节点 6 大异质主体策略演进与收益收敛轨迹
+![14-Bus Strategy Evolution](docs/figures/fig5_14bus_strategy_evolution_convergence.png)
+
+### 6. 14 节点空间 LMP 分布与输电断面拥塞剩余
+![14-Bus Spatial LMP Dispersion](docs/figures/fig6_14bus_spatial_lmp_dispersion.png)
+
+---
+
 ## 🚀 快速开始 (Quickstart)
 
 ### 1. 安装依赖
@@ -117,17 +181,19 @@ cd AI4RABEMS
 pip install -r requirements.txt
 ```
 
-### 2. 运行 3 天多场景 Agent 均衡推演
+### 2. 运行 3 节点最小切片推演 (3-Bus Minimal Slice)
 ```bash
 python examples/run_3day_equilibrium.py
-```
-
-### 3. 生成高清学术图表
-```bash
 python examples/plot_equilibrium_results.py
 ```
 
-### 4. 运行全量自动化测试
+### 3. 运行 14 节点多主体演化推演 (14-Bus Multi-Agent Benchmark)
+```bash
+python examples/run_14bus_equilibrium.py
+python examples/plot_14bus_results.py
+```
+
+### 4. 运行全量自动化测试套件 (8项测试)
 ```bash
 python -m unittest discover -s tests
 ```

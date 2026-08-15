@@ -8,6 +8,9 @@ from ai4rabems.agents.personas import (
     StateOwnedBaseLoadAgent,
     RenewableGreenAgent,
     PeakingArbitrageAgent,
+    CCGTGasMerchantAgent,
+    WindGreenAgent,
+    StorageVPPAgent,
     FixedCostAgent
 )
 from ai4rabems.agents.base_agent import BaseMarketAgent
@@ -26,7 +29,8 @@ class SimulationResult:
 class EquilibriumDeductionEngine:
     """
     Orchestrates the multi-round iterative game-theoretic simulation
-    until the 3 heterogeneous agents converge to an epsilon-Nash Equilibrium.
+    until the participating heterogeneous agents converge to an epsilon-Nash Equilibrium.
+    Supports 3-Node, 14-Node, and arbitrary power grids.
     """
     def __init__(
         self,
@@ -41,13 +45,24 @@ class EquilibriumDeductionEngine:
         self.epsilon_profit = epsilon_profit
 
     def _create_agents(self) -> Dict[str, BaseMarketAgent]:
-        """Creates the 3 grounded heterogeneous persona agents."""
+        """Creates grounded heterogeneous persona agents adapted to the grid topology."""
         g_map = self.grid.generators
-        agents = {
-            "sd_2": StateOwnedBaseLoadAgent(generator=g_map["sd_2"]),
-            "sd_1": RenewableGreenAgent(generator=g_map["sd_1"]),
-            "sd_0_peaker": PeakingArbitrageAgent(generator=g_map["sd_0_peaker"])
-        }
+        agents: Dict[str, BaseMarketAgent] = {}
+        
+        for uid, gen in g_map.items():
+            if gen.gen_type == "Coal":
+                agents[uid] = StateOwnedBaseLoadAgent(generator=gen)
+            elif gen.gen_type == "Solar":
+                agents[uid] = RenewableGreenAgent(generator=gen)
+            elif gen.gen_type == "Wind":
+                agents[uid] = WindGreenAgent(generator=gen)
+            elif gen.gen_type == "Storage":
+                agents[uid] = StorageVPPAgent(generator=gen)
+            elif gen.gen_type == "Gas" and gen.p_max >= 50.0:
+                agents[uid] = CCGTGasMerchantAgent(generator=gen)
+            else:  # Peaking Gas / VPP
+                agents[uid] = PeakingArbitrageAgent(generator=gen)
+                
         return agents
 
     def calculate_ideal_baseline(self) -> float:

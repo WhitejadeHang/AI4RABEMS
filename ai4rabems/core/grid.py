@@ -136,6 +136,139 @@ class Grid:
         return grid
 
     @classmethod
+    def create_14bus_system(cls, base_mva: float = 100.0) -> 'Grid':
+        """
+        Constructs the standard IEEE 14-Bus Power Grid benchmark
+        with 14 Buses, 20 Branches/Transformers, and 6 Heterogeneous Generation Agents.
+        
+        Generators & Agents:
+          - gen_1 (sd_1 @ bus_1): 120 MW Huaneng Coal Base-load SOE ($25/MWh base)
+          - gen_2 (sd_2 @ bus_2): 80 MW Guoneng Combined-Cycle Gas Turbine ($38/MWh base)
+          - gen_3 (sd_3 @ bus_3): 50 MW Clean Energy Solar IPP ($0/MWh base)
+          - gen_6 (sd_6 @ bus_6): 40 MW Wind Power Collective ($0/MWh base)
+          - gen_8 (sd_8 @ bus_8): 35 MW Aggressive Fast Peaker Gas ($58/MWh base)
+          - gen_14 (sd_14 @ bus_14): 25 MW Battery Energy Storage & VPP ($15/MWh base)
+        """
+        grid = cls(name="IEEE 14-Bus Multi-Agent Power Grid", base_mva=base_mva)
+        
+        # 1. 14 Buses
+        # High Voltage Transmission Subsystem (132 kV)
+        for i in range(1, 6):
+            grid.add_bus(Bus(uid=f"bus_{i}", base_nom_volt=132.0, is_load_bus=(i in [2, 3, 4, 5])))
+        # Sub-transmission & Distribution Subsystem (33 kV / 13.8 kV)
+        for i in range(6, 15):
+            grid.add_bus(Bus(uid=f"bus_{i}", base_nom_volt=33.0, is_load_bus=(i in [6, 9, 10, 11, 12, 13, 14])))
+            
+        # 2. 6 Heterogeneous Generation Units
+        grid.add_generator(Generator(
+            uid="gen_1",
+            bus_uid="bus_1",
+            gen_type="Coal",
+            p_min=20.0,
+            p_max=120.0,
+            ramp_up=120.0,
+            ramp_down=120.0,
+            marginal_cost=25.0,
+            no_load_cost=150.0,
+            startup_cost=250.0,
+            is_renewable=False
+        ))
+        grid.add_generator(Generator(
+            uid="gen_2",
+            bus_uid="bus_2",
+            gen_type="Gas",
+            p_min=10.0,
+            p_max=80.0,
+            ramp_up=80.0,
+            ramp_down=80.0,
+            marginal_cost=38.0,
+            no_load_cost=100.0,
+            startup_cost=180.0,
+            is_renewable=False
+        ))
+        grid.add_generator(Generator(
+            uid="gen_3",
+            bus_uid="bus_3",
+            gen_type="Solar",
+            p_min=0.0,
+            p_max=50.0,
+            ramp_up=50.0,
+            ramp_down=50.0,
+            marginal_cost=0.0,
+            no_load_cost=0.0,
+            startup_cost=0.0,
+            is_renewable=True
+        ))
+        grid.add_generator(Generator(
+            uid="gen_6",
+            bus_uid="bus_6",
+            gen_type="Wind",
+            p_min=0.0,
+            p_max=40.0,
+            ramp_up=40.0,
+            ramp_down=40.0,
+            marginal_cost=0.0,
+            no_load_cost=0.0,
+            startup_cost=0.0,
+            is_renewable=True
+        ))
+        grid.add_generator(Generator(
+            uid="gen_8",
+            bus_uid="bus_8",
+            gen_type="Gas",
+            p_min=0.0,
+            p_max=35.0,
+            ramp_up=35.0,
+            ramp_down=35.0,
+            marginal_cost=58.0,
+            no_load_cost=60.0,
+            startup_cost=50.0,
+            is_renewable=False
+        ))
+        grid.add_generator(Generator(
+            uid="gen_14",
+            bus_uid="bus_14",
+            gen_type="Storage",
+            p_min=0.0,
+            p_max=25.0,
+            ramp_up=25.0,
+            ramp_down=25.0,
+            marginal_cost=15.0,
+            no_load_cost=20.0,
+            startup_cost=10.0,
+            is_renewable=False
+        ))
+        
+        # 3. 20 Transmission Lines & Interconnecting Transformers
+        branches = [
+            ("line_1_2", "bus_1", "bus_2", 0.01938, 0.05917, 130.0, False),
+            ("line_1_5", "bus_1", "bus_5", 0.05403, 0.22304, 75.0, False),
+            ("line_2_3", "bus_2", "bus_3", 0.04699, 0.19797, 65.0, False),
+            ("line_2_4", "bus_2", "bus_4", 0.05811, 0.17632, 65.0, False),
+            ("line_2_5", "bus_2", "bus_5", 0.05695, 0.17388, 55.0, False),
+            ("line_3_4", "bus_3", "bus_4", 0.06701, 0.17103, 45.0, False),
+            ("line_4_5", "bus_4", "bus_5", 0.01335, 0.04211, 75.0, False),
+            ("xfr_4_7",  "bus_4", "bus_7", 0.00000, 0.20912, 45.0, True),
+            ("xfr_4_9",  "bus_4", "bus_9", 0.00000, 0.55618, 35.0, True),
+            ("xfr_5_6",  "bus_5", "bus_6", 0.00000, 0.25202, 45.0, True),
+            ("line_6_11", "bus_6", "bus_11", 0.09498, 0.19890, 25.0, False),
+            ("line_6_12", "bus_6", "bus_12", 0.12291, 0.25581, 25.0, False),
+            ("line_6_13", "bus_6", "bus_13", 0.06615, 0.13027, 30.0, False),
+            ("line_7_8",  "bus_7", "bus_8",  0.00000, 0.17615, 35.0, False),
+            ("line_7_9",  "bus_7", "bus_9",  0.00000, 0.11001, 35.0, False),
+            ("line_9_10", "bus_9", "bus_10", 0.03181, 0.08450, 25.0, False),
+            ("line_9_14", "bus_9", "bus_14", 0.12711, 0.27038, 25.0, False),
+            ("line_10_11", "bus_10", "bus_11", 0.08205, 0.19207, 25.0, False),
+            ("line_12_13", "bus_12", "bus_13", 0.22092, 0.19988, 25.0, False),
+            ("line_13_14", "bus_13", "bus_14", 0.17093, 0.34802, 25.0, False)
+        ]
+        
+        for uid, fr, to, r, x, limit, is_xfr in branches:
+            grid.add_line(Line(uid=uid, fr_bus=fr, to_bus=to, r=r, x=x, mva_limit=limit, is_transformer=is_xfr))
+            
+        return grid
+
+    @classmethod
     def load_from_arpa_e_json(cls, json_path: str) -> 'Grid':
         """
         Parses official ARPA-E GO Challenge 3 scenario JSON files.

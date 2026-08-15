@@ -104,6 +104,87 @@ class PeakingArbitrageAgent(BaseMarketAgent):
             num_bid_steps=5
         )
 
+class CCGTGasMerchantAgent(BaseMarketAgent):
+    """
+    Agent: Combined Cycle Gas Turbine Merchant (gen_2 @ bus_2)
+    Capacity: 80 MW, Marginal Cost: $38/MWh, Risk: 0.35
+    Persona: Intermediate load provider balancing dispatch reliability and commercial margins.
+    """
+    def __init__(
+        self,
+        generator: Generator,
+        brain1: Optional[LLMCognitiveBrain] = None,
+        validator: Optional[ActionValidator] = None
+    ):
+        persona_prompt = (
+            "You are the Power Trading Manager of an 80 MW Combined Cycle Gas Turbine (CCGT) plant (gen_2 @ bus_2). "
+            "Your base heat rate cost is $38/MWh. You provide flexible intermediate and shoulder load support. "
+            "Strategy: Moderate risk tolerance (risk=0.35), competitive markup during day (8%~15%), tracking market clearing prices."
+        )
+        super().__init__(
+            agent_id="Agent_2_CCGT_Gas",
+            generator=generator,
+            persona_name="CCGT Gas Merchant Generator",
+            persona_prompt=persona_prompt,
+            brain1=brain1,
+            validator=validator,
+            num_bid_steps=5
+        )
+
+class WindGreenAgent(BaseMarketAgent):
+    """
+    Agent: Wind Power Collective (gen_6 @ bus_6)
+    Capacity: 40 MW, Marginal Cost: $0/MWh, Risk: 0.50
+    Persona: Green energy provider maximizing wind power feed-in and green certificate value.
+    """
+    def __init__(
+        self,
+        generator: Generator,
+        brain1: Optional[LLMCognitiveBrain] = None,
+        validator: Optional[ActionValidator] = None
+    ):
+        persona_prompt = (
+            "You are the Commercial Director of a 40 MW Wind Farm Collective (gen_6 @ bus_6). "
+            "Zero marginal fuel cost ($0/MWh). "
+            "Strategy: Ensure 100% wind absorption by bidding low during high-wind hours, and seizing green premiums when net load ramps."
+        )
+        super().__init__(
+            agent_id="Agent_6_Wind_IPP",
+            generator=generator,
+            persona_name="Wind Power Collective",
+            persona_prompt=persona_prompt,
+            brain1=brain1,
+            validator=validator,
+            num_bid_steps=5
+        )
+
+class StorageVPPAgent(BaseMarketAgent):
+    """
+    Agent: Battery Energy Storage & Virtual Power Plant (gen_14 @ bus_14)
+    Capacity: 25 MW, Marginal Cost: $15/MWh (degradation/charging cost), Risk: 0.60
+    Persona: Distributed storage aggregator performing spatial and temporal price arbitrage.
+    """
+    def __init__(
+        self,
+        generator: Generator,
+        brain1: Optional[LLMCognitiveBrain] = None,
+        validator: Optional[ActionValidator] = None
+    ):
+        persona_prompt = (
+            "You are the Operations Controller of a 25 MW Battery Storage & VPP System (gen_14 @ bus_14). "
+            "Your cycle degradation cost is $15/MWh. "
+            "Strategy: Fast response, arbitrage low solar/wind prices and high evening peak prices with flexible markup (15%~35%)."
+        )
+        super().__init__(
+            agent_id="Agent_14_Storage_VPP",
+            generator=generator,
+            persona_name="Battery Storage & VPP Arbitrageur",
+            persona_prompt=persona_prompt,
+            brain1=brain1,
+            validator=validator,
+            num_bid_steps=5
+        )
+
 class FixedCostAgent(BaseMarketAgent):
     """
     Benchmark Agent: Fixed Cost Bidding (Reference 0 / Trivial Baseline)
