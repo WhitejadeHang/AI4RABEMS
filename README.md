@@ -172,6 +172,35 @@
 
 ---
 
+## 📖 数据选择、解析与 Agent 配置指南 (Data & Agent Guide)
+
+详细技术文档请参阅：👉 **[docs/DATA_AND_AGENT_CONFIGURATION.md](docs/DATA_AND_AGENT_CONFIGURATION.md)**
+
+### 1. 数据源选择与场景矩阵构建 (Data Selection)
+- **权威开源基准**: 物理电网拓扑与机组成本参数来源于美国能源部 **ARPA-E GO Challenge 3** 工业级算例集与标准 **IEEE 14-Bus**；
+- **时序场景矩阵 (72h)**: 包含 Day 1 平稳基准日、Day 2 鸭子曲线与阻塞日、Day 3 极端高温负荷暴涨日，充分暴露边际机组定价权与拥塞剩余。
+
+### 2. 数据解析与拓扑映射 (Data Parsing)
+- 通过 `Grid.load_from_arpa_e_json()` 或 `Grid.create_14bus_system()`，将原始 JSON/矩阵数据无损转换为强类型的 `Bus`, `Line`, `Generator` 与 `Grid` 数据结构，支持直流潮流计算与输电通道热稳校验。
+
+### 3. Agent 异质人设与三脑决策配置 (Agent Configuration)
+- **异质人设四维空间**: 绑定物理机组、风险偏好系数 ($\text{risk} \in [0, 1]$)、微观人设提示词 (`persona_prompt`) 与阶梯报价段数 (`num_bid_steps`)；
+- **三脑解耦架构**: Brain 1 (LLM 认知大脑推理 $a_i, b_i$) ➔ Brain 2 (5/10段量价曲线映射) ➔ Brain 3 (ActionValidator 零破防刚性拦截)；
+- **环境变量与 API Key 安全规范 (零泄露保障)**:
+  本项目**严禁在代码中明文硬编码 API Key**，统一通过环境变量管理：
+  ```bash
+  # 复制环境变量模板
+  cp .env.example .env
+  
+  # 配置 LLM 认知大脑（支持 OpenAI、Cursor API、Azure、本地 Ollama / vLLM）
+  export OPENAI_API_KEY="your-api-key-here"
+  export OPENAI_BASE_URL="https://api.openai.com/v1"
+  export OPENAI_MODEL="gpt-4o-mini"
+  ```
+  > **离线自反思兜底 (Offline Deterministic Fallback)**：若未配置 API Key，系统将自动无缝激活微观经济学启发式自反思引擎，确保全套推演与单元测试 **100% 离线可复现、零报错**！
+
+---
+
 ## 🚀 快速开始 (Quickstart)
 
 ### 1. 安装依赖
